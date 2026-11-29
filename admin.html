@@ -5,31 +5,30 @@
 <meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#191816">
 <title>Panel de gestión | Jorge García</title>
 <link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha256-iBavBNmRXbuhiC1vhPC0AtxAJoBjpj2cZtJPUvNxwmM=" crossorigin="anonymous" defer></script>
+<script src="assets/js/supabase-config.js" defer></script>
+<script src="assets/js/admin.js" defer></script>
 </head>
 <body class="admin-page">
 <a class="skip" href="#panel">Ir al contenido</a>
-<header class="admin-header"><div class="brand"><span class="monogram" aria-hidden="true">JG</span><span>JORGE GARCÍA<small>EL MARIACHI</small></span></div><span class="admin-label">GESTIÓN</span></header>
+<header class="admin-header"><div class="brand"><span class="monogram" aria-hidden="true">JG</span><span>JORGE GARCÍA<small>EL MARIACHI</small></span></div><div class="admin-header-actions"><span class="admin-label">GESTIÓN</span><button type="button" id="logout" class="admin-logout" hidden>Cerrar sesión</button></div></header>
 <main id="panel" class="admin-shell">
 <div class="admin-intro"><p class="eyebrow wine">CADA CANCIÓN, UN MOMENTO</p><h1>Tu presentación.<br><em>Tus solicitudes.</em></h1><p>Un espacio para acompañar cada dedicatoria.</p></div>
-<p class="integration-notice"><strong>Interfaz en preparación.</strong> El acceso y la gestión estarán disponibles después de la integración. Esta página todavía no autentica ni protege información.</p>
-<section class="login-card" aria-labelledby="login-title">
+<p id="admin-notice" class="integration-notice" role="alert" hidden></p>
+<section class="login-card" id="login-section" aria-labelledby="login-title" hidden>
 <div><p class="eyebrow wine">ACCESO DEL ARTISTA</p><h2 id="login-title">Bienvenido, Jorge.</h2><p class="muted">Inicia sesión para gestionar las solicitudes.</p></div>
-<form id="login-form" aria-describedby="login-note">
-<label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="Tu correo electrónico" disabled>
-<label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" disabled>
-<button class="button filled" type="button" disabled>Iniciar sesión</button>
-<p id="login-note" class="muted">Acceso no disponible: autenticación pendiente de integración.</p>
+<form id="login-form" aria-describedby="login-note" novalidate>
+<label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="username" placeholder="Tu correo electrónico" required>
+<label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+<button class="button filled" id="login-button" type="submit">Iniciar sesión</button>
+<p id="login-note" class="muted" role="status" aria-live="polite">Acceso exclusivo para el administrador.</p>
 </form></section>
-<details class="design-preview" open><summary>Vista del diseño del panel <span>Sin sesión ni datos reales</span></summary>
-<div class="dashboard">
-<section class="availability" aria-labelledby="availability-title"><div><p class="eyebrow wine">DURANTE LA PRESENTACIÓN</p><h2 id="availability-title">Recepción de solicitudes</h2><p id="availability-note" class="muted">Estado sin consultar. Conexión pendiente.</p></div><div class="switch-area"><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Activar recepción de solicitudes" aria-describedby="availability-note" disabled><span></span></button><span>Sin conexión</span></div></section>
-<section class="request-section" aria-labelledby="pending-title"><div class="list-heading"><h2 id="pending-title">Pendientes</h2><span>Sin datos</span></div><p class="muted">Aquí aparecerán las solicitudes recibidas, en orden de llegada.</p><div class="empty-state"><span class="empty-ornament" aria-hidden="true">◇</span><h3>Aún sin conexión</h3><p>Las solicitudes podrán consultarse al integrar el servicio.</p></div>
-<details class="card-preview"><summary>Ver estructura de una solicitud</summary><article class="request-card" aria-label="Estructura de ejemplo, sin datos reales"><p class="sample-label">ESTRUCTURA VISUAL · NO ES UNA SOLICITUD REAL</p><div class="request-top"><h3>Nombre del cliente</h3><span>Hora de recepción</span></div><ul class="request-songs"><li><strong>Título de la canción</strong><span>Artista correspondiente</span></li></ul><button type="button" class="button attended-button" disabled>Marcar como atendida</button><p class="muted">Acción disponible después de la integración.</p></article></details></section>
-<section class="request-section" aria-labelledby="done-title"><div class="list-heading"><h2 id="done-title">Atendidas</h2><span>Sin datos</span></div><p class="muted">Las solicitudes atendidas se reunirán aquí.</p><div class="empty-state compact"><h3>Historial sin conectar</h3><p>Todavía no se consultan ni se guardan solicitudes.</p></div></section>
-</div></details>
+<div class="dashboard" id="dashboard" hidden>
+<section class="availability" aria-labelledby="availability-title"><div><p class="eyebrow wine">DURANTE LA PRESENTACIÓN</p><h2 id="availability-title">Recepción de solicitudes</h2><p id="availability-note" class="muted" role="status" aria-live="polite">Consultando el estado…</p></div><div class="switch-area"><button type="button" id="availability-switch" class="switch" role="switch" aria-checked="false" aria-label="Recepción de solicitudes" aria-describedby="availability-note" disabled><span></span></button><span id="availability-label">Consultando…</span></div></section>
+<section class="request-section" aria-labelledby="pending-title"><div class="list-heading"><h2 id="pending-title">Pendientes</h2><span id="pending-count">—</span></div><p class="muted">Solicitudes recibidas, en orden de llegada.</p><div id="pending-list" class="request-list" aria-live="polite"></div><div class="empty-state" id="pending-empty" hidden><span class="empty-ornament" aria-hidden="true">◇</span><h3>Sin solicitudes pendientes</h3><p>Las nuevas solicitudes aparecerán aquí automáticamente.</p></div></section>
+<section class="request-section" aria-labelledby="done-title"><div class="list-heading"><h2 id="done-title">Atendidas</h2><span id="done-count">—</span></div><p class="muted">Las solicitudes atendidas se reúnen aquí, de la más reciente a la más antigua.</p><div id="done-list" class="request-list"></div><div class="empty-state compact" id="done-empty" hidden><h3>Aún no hay solicitudes atendidas</h3><p>Cuando marques una solicitud como atendida, aparecerá aquí.</p></div></section>
+</div>
 <p class="admin-signature">Una voz, muchas historias.</p>
 </main>
-<!-- Integration boundary: replace disabled controls only after real authentication,
-server-side authorization and request APIs exist. No client-side storage or demo session.
-Render user content with textContent; preserve original song IDs. -->
+<div class="toast" role="status"></div>
 </body></html>
